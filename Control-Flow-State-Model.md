@@ -62,7 +62,7 @@ A result can optionally specify the conditions that cause it to happen. While co
 
 Conditions can be written out as sentences and follow a question mark (`?`) at the end of the result definition. Multiple conditions are chained together with "and" when the scenario table is generated.
 
-```
+```markdown
 # Delete Item
 
 * Authenticate: Success | Failure = 403 ? the client is not authenticated to delete
