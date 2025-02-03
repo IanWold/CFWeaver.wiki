@@ -69,3 +69,21 @@ Conditions can be written out as sentences and follow a question mark (`?`) at t
 * Validate: Valid | NotValid = 400 ? the item id is less than 1
 * DeleteFromDatabase: Deleted = 200 ? the item exists | NotFound = 200 ? the item does not exist | Error = 500 ? the database errors on DELETE
 ```
+
+## Comments
+
+CFWeaver's parser is incredibly unsophisticated, however this is to our advantage. Any lines which don't begin with `#` or `*` are ignored. This allows any comments or related documentation to be specified _around_ the CFWeaver portion of the document; just note that you should use `-` for comment lists.
+
+```markdown
+This file contains the control flow models for the Items operations.
+
+# Get Item
+
+This endpoint is located at `/items/{itemId}`.
+
+- `itemId`: int > 0
+
+* Authenticate: Success | Failure = 403
+* Validate: Valid | NotValid = 400
+* GetFromDatabase: Found = 200 | NotFound = 404 | Error = 500
+```
