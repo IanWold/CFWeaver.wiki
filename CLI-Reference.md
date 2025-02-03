@@ -39,5 +39,5 @@ During the operation, logs and errors are output on the standard channel, wherea
 ```
 cfweaver [-h|--help]
 
-cfweaver [--version]
+cfweaver --version
 ```
