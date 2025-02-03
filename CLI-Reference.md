@@ -30,6 +30,10 @@ cfweaver input.md -o C:/CFWeaverOutput/output.html
 cfweaver C:/CFWeaver/myApi.md -o output.md -f md
 ```
 
+### Notes
+
+During the operation, logs and errors are output on the standard channel, whereas the compiled result (in HTML or Markdown) is only written to the specified output path.
+
 ## Help and Version
 
 ```
