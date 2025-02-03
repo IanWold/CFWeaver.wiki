@@ -1,4 +1,4 @@
-### `1` Input contains no operation definitions
+## `1` Input contains no operation definitions
 
 The input markdown file must contain one or more [operations](https://github.com/IanWold/CFWeaver/wiki/Control-Flow-State-Model#operations) defined as H1 headers:
 
@@ -8,7 +8,7 @@ The input markdown file must contain one or more [operations](https://github.com
 Steps...
 ```
 
-### `101` Operation contains no step definitions
+## `101` Operation contains no step definitions
 
 The operation does not enumerate any [steps](https://github.com/IanWold/CFWeaver/wiki/Control-Flow-State-Model#steps) as a markdown list using asterisks (`*`).
 
@@ -18,7 +18,7 @@ The operation does not enumerate any [steps](https://github.com/IanWold/CFWeaver
 * Step1: ...
 ```
 
-### `102` Operation has no name
+## `102` Operation has no name
 
 The operation must have a name.
 
@@ -34,7 +34,7 @@ Valid:
 # Operation
 ```
 
-### `201` Step definitions must include a single `:` separating the step name from the step results
+## `201` Step definitions must include a single `:` separating the step name from the step results
 
 There must be a colon (`:`) separating the step name from its results.
 
@@ -50,7 +50,7 @@ Valid:
 * Step: Result
 ```
 
-### `202` Step has no name
+## `202` Step has no name
 
 The step must have a name to the left of the colon:
 
@@ -66,7 +66,7 @@ Valid:
 * Step: Result
 ```
 
-### `203` Step names must not contain spaces
+## `203` Step names must not contain spaces
 
 The step name cannot have spaces.
 
@@ -82,7 +82,7 @@ Valid:
 * FirstStep: Result
 ```
 
-### `301` Result has no name
+## `301` Result has no name
 
 Results must have names.
 
@@ -98,7 +98,7 @@ Valid:
 * Step: Success | NotFound | Failure
 ```
 
-### `302` No return or goto value given for result
+## `302` No return or goto value given for result
 
 If a result name is succeeded by an equal sign (`=`) it must be followed by a return value or a step name.
 
