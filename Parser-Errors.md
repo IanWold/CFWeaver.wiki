@@ -113,3 +113,19 @@ Valid:
 ```markdown
 * Step: Result = 200
 ```
+
+## `303` Result must not contain variables with duplicate names
+
+If a result defines variables, it can not define the same variable more than once.
+
+Invalid:
+
+```markdown
+* Step: Result = 302 ? myVar = yes & myVar = no
+```
+
+Valid:
+
+```markdown
+* Step: Result = 302 ? myVar = yes & myOtherVar = no
+```
