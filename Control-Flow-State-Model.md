@@ -79,7 +79,7 @@ After the `?`, a variable can be defined with `myVar = value`, where `myVar` is 
 ```markdown
 # Create Item
 
-* Authenticate: Success ? DidError = no | Failure = 403 ? the client is not authenticated to delete & DidError = yes
+* Authenticate: Success ? DidError = no | Failure = 403 ? the client is not authenticated to create & DidError = yes
 ```
 
 Notice in the above example the variable `DidError` comes _after_ the condition specification. This order is not required. Furthermore, here we can say that conditions are a special kind of variable which don't require a name to be specified. The above is equivalent to the following:
@@ -87,13 +87,13 @@ Notice in the above example the variable `DidError` comes _after_ the condition 
 ```markdown
 # Create Item
 
-* Authenticate: Success ? DidError = no | Failure = 403 ? Condition = the client is not authenticated to delete & DidError = yes
+* Authenticate: Success ? DidError = no | Failure = 403 ? Condition = the client is not authenticated to create & DidError = yes
 ```
 
 ```markdown
 # Create Item
 
-* Authenticate: Success ? DidError = no | Failure = 403 ? DidError = yes & the client is not authenticated to delete
+* Authenticate: Success ? DidError = no | Failure = 403 ? DidError = yes & the client is not authenticated to create
 ```
 
 ### Multi-Line Results
@@ -105,7 +105,7 @@ Writing results all out on a single line is a great help for simple steps, but c
 
 * Authenticate
     - Success ? DidError = no
-    - Failure = 403 ? the client is not authenticated to delete & DidError = yes
+    - Failure = 403 ? the client is not authenticated to create & DidError = yes
 * Validate
     - Valid
     - NotValid = 400 ? the item id is less than 1
