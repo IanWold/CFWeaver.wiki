@@ -70,6 +70,56 @@ Conditions can be written out as sentences and follow a question mark (`?`) at t
 * DeleteFromDatabase: Deleted = 200 ? the item exists | NotFound = 200 ? the item does not exist | Error = 500 ? the database errors on DELETE
 ```
 
+### Variables
+
+Results can specify zero or more _variables_ to assign for the step, which appear in the output table in the same way the conditions do. Variables are defined in the same space as conditions, with a syntax that is similar to URL query strings.
+
+After the `?`, a variable can be defined with `myVar = value`, where `myVar` is the name of the variable and `value` is its value. Multiple variables can be specified with `&`:
+
+```markdown
+# Create Item
+
+* Authenticate: Success ? DidError = no | Failure = 403 ? the client is not authenticated to delete & DidError = yes
+```
+
+Notice in the above example the variable `DidError` comes _after_ the condition specification. This order is not required. Furthermore, here we can say that conditions are a special kind of variable which don't require a name to be specified. The above is equivalent to the following:
+
+```markdown
+# Create Item
+
+* Authenticate: Success ? DidError = no | Failure = 403 ? Condition = the client is not authenticated to delete & DidError = yes
+```
+
+```markdown
+# Create Item
+
+* Authenticate: Success ? DidError = no | Failure = 403 ? DidError = yes & the client is not authenticated to delete
+```
+
+### Multi-Line Results
+
+Writing results all out on a single line is a great help for simple steps, but can easily get long and difficult to parse if multiple results or variables are used. To make it easier to write and read, results can be specified on lines below the step definition:
+
+```markdown
+# Create Item
+
+* Authenticate
+    - Success ? DidError = no
+    - Failure = 403 ? the client is not authenticated to delete & DidError = yes
+* Validate
+    - Valid
+    - NotValid = 400 ? the item id is less than 1
+* GetFromDatabase
+    - Found = UpdateOnDatabase
+    - NotFound = InsertOnDatabase
+    - Error = 500 ? DidError = yes
+* InsertOnDatabase
+    - Completed = 200
+    - Error = 500 ? DidError = yes
+```
+
+In this example, specifying the results using `-` as the list bullet is equivalent to enumerating the results with `|` on the same line as the step definition.
+
 ## Comments
 
 CFWeaver's parser is incredibly unsophisticated, however this is to our advantage. Any lines which don't begin with `#` or `*` are ignored. This allows any comments or related documentation to be specified _around_ the CFWeaver portion of the document; just note that you should use `-` for comment lists.
