@@ -2,47 +2,69 @@ The Control Flow State Model (CFSM) is defined as a Markdown file with specific 
 
 ## Operations
 
-The CFSM defines one or more _operations_, with each operation considered a discrete unit of test. CFWeaver can product tests for any of the traditional levels of testing (i.e. unit, integration, e2e, and so on) but was developed with integration tests primarily in mind.
+At the highest level, the CFSM models one or more _operations_, where an _operation_ is considered to be a discrete unit of test. For example, if we are using CFWeaver to model a REST API for integration tests, each CFWeaver _operation_ would most likely correspond 1-to-1 with an endpoint in the API. CFWeaver can product tests for any of the traditional levels of testing (i.e. unit, integration, e2e, and so on) but was developed with integration tests primarily in mind.
 
-The Markdown CFSM must contain at least one operation. Each operation is an H1 header.
+The Markdown CFSM must contain at least one _operation_. Each _operation_ is an H1 header in markdown.
 
 ```markdown
-# Operation 1
+# Get all Items
 
-* _Step..._
-* _Step..._
-* _Step..._
+* Step...
+* Step...
+* Step...
 
-# Operation 2
+# Update an Item by ID
 
-* _Step..._
-* _Step..._
-* _Step..._
+* Step...
+* Step...
+* Step...
 ```
 
 ## Steps
 
-Each _operation_ contains one or more _steps_ in the form of a list bulleted with asterisks (`*`). Each step follows the form `<name>:<results>`, with `<name>` following the same rules as identifiers in most languages: it should contain only alphanumeric characters and not spaces or other special characters.
+Each _operation_ contains one or more _steps_ in the form of a list bulleted with asterisks (`*`). _Steps_ correlate to the specific decision points within the logic of the operation, where the code might take different paths or return based on the result of some action. This is the most crucial part of the CFSM since _steps_ define the control flow of the code.
+
+In the REST API example, I might have _steps_ being authentication, validation, and data access, since each of these actions might yield different results that change the flow of the code. As a general rule, a _step_ will almost always be an action followed by a condition that acts based on the result of the action; an "authentication" _step_ will have the action of checking whether the request is authorized followed by the condition that the endpoint will return if it is not authorized.
+
+Each _step_ follows the form `<name>:<results>`, with `<name>` following the same rules as identifiers in most languages: it should contain only alphanumeric characters and not spaces or other special characters.
 
 ```markdown
-# Operation 1
+# Update Item by ID
 
-* Authenticate: _Results..._
-* Validate: _Results..._
-* GetFromDatabase: _Results..._
+* Authenticate: Results...
+* Validate: Results...
+* UpdateInDatabase: Results...
 ```
 
 ## Results
 
-Results are enumerated with a bar (`|`) between them. Each result is only required to have a name, which has the same identifier restriction as the names of steps do. Each result can optionally specify a _return_ value. If a return value is specified, the "flow" through the control flow is stopped (it is assumed the application returns at that point). If no return value is specified, the flow proceeds to the next step. It is ideal to ensure that all results of the last step in the control flow have return values specified, so as to ensure every possible path through the system has a return value.
+Recall that a _step_ is an action that has multiple results plus some conditional routing to different logic in the code. The CFWeaver _result_ is how we model those results-plus-conditions for each step. A _step_ should have at least two _results_, but CFWeaver doesn't strictly require more than one _result_ per action.
+
+In our code, any _result_ might lead to one of a few different routings through the control flow:
+
+* The _result_ might indicate that the _operation_ cannot proceed, so it returns without further processing,
+* The _result_ might be considered "normal" or "successful" and allows the control flow to proceed to the next _step_ in the sequence, or
+* The _result_ might indicate that some processing is unnecessary and branches the flow to some _step_ other than the next one in the sequence.
+
+We can model each of these three scenarios in the CFSM. _Results_ are listed after the step name (following a semicolon), delimited with pipes (`|`) between them. So, a list of results could be: `Success | NotFound | Failure`, each _result_ name following the typical identifier rules (like _step_ names).
+
+### Returning
+
+By default, CFWeaver assumes that a _result_ is "normal" and would lead the control flow to proceed to the next _step_ in sequence. If we want to return out of the _operation_ we will need to specify that after the _result_ name. We do that with an equals sign (`=`) after the _result_ name.
 
 ```markdown
-# Get Item
+# Update Item by ID
 
 * Authenticate: Success | Failure = 403
 * Validate: Valid | NotValid = 400
-* GetFromDatabase: Found = 200 | NotFound = 404 | Error = 500
+* UpdateInDatabase: Updated = 200 | NotFound = 404 | Error = 500
 ```
+
+What is being modeled above can be expanded to:
+
+* Authentication can either succeed and proceed to validation, or fail and return 403
+* Validation can either be valid and proceed to updating in database, or be invalid and return 400
+* Updating the item in the database will return 200 if it succeeds, but if the item isn't found we return 404. Any other errors return 500.
 
 ### Branching
 
