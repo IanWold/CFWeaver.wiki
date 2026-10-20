@@ -4,7 +4,7 @@ The Control Flow State Model (CFSM) is defined as a Markdown file with specific 
 
 At the highest level, the CFSM models one or more _operations_, where an _operation_ is considered to be a discrete unit of test. For example, if we are using CFWeaver to model a REST API for integration tests, each CFWeaver _operation_ would most likely correspond 1-to-1 with an endpoint in the API. CFWeaver can product tests for any of the traditional levels of testing (i.e. unit, integration, e2e, and so on) but was developed with integration tests primarily in mind.
 
-The Markdown CFSM must contain at least one _operation_. Each _operation_ is an H1 header in markdown.
+The Markdown CFSM must contain at least one _operation_. Each _operation_ is an H1 header in markdown, and every _step_ must come after an _operation_ header.
 
 ```markdown
 # Get all Items
@@ -78,6 +78,8 @@ Branching can be modeled by specifying a subsequent step in the place of a retur
 * InsertOnDatabase: Completed = 200 | Error = 500
 ```
 
+If no path through the _operation_ reaches a _step_, for example because every _result_ before it returns or branches past it, CFWeaver warns about it, since that's usually a mistake in the model.
+
 ### Conditions
 
 A result can optionally specify the conditions that cause it to happen. While conditions aren't strictly required, they are vital to the utility of CFWeaver. When computing the possible control flow paths, CFWeaver keeps track of the conditions associated with each path. These conditions ultimately determine the nature of a test scenario for each path; the system under test will need to be made to meet these conditions for the test.
@@ -101,7 +103,7 @@ After the `?`, a variable can be defined with `myVar = value`, where `myVar` is 
 ```markdown
 # Create Item
 
-* Authenticate: Success ? DidError = no | Failure = 403 ? the client is not authenticated to create & DidError = yes
+* Authenticate: Success = 201 ? DidError = no | Failure = 403 ? the client is not authenticated to create & DidError = yes
 ```
 
 Notice in the above example the variable `DidError` comes _after_ the condition specification. This order is not required. Furthermore, here we can say that conditions are a special kind of variable which don't require a name to be specified. The above is equivalent to the following:
@@ -109,13 +111,13 @@ Notice in the above example the variable `DidError` comes _after_ the condition 
 ```markdown
 # Create Item
 
-* Authenticate: Success ? DidError = no | Failure = 403 ? Condition = the client is not authenticated to create & DidError = yes
+* Authenticate: Success = 201 ? DidError = no | Failure = 403 ? Condition = the client is not authenticated to create & DidError = yes
 ```
 
 ```markdown
 # Create Item
 
-* Authenticate: Success ? DidError = no | Failure = 403 ? DidError = yes & the client is not authenticated to create
+* Authenticate: Success = 201 ? DidError = no | Failure = 403 ? DidError = yes & the client is not authenticated to create
 ```
 
 If more than one _result_ along a path assigns the same variable, the output table shows the value from the latest one. Conditions are the exception: as described above, they are chained together with "and".
@@ -149,7 +151,7 @@ In this example, specifying the results using `-` as the list bullet is equivale
 
 ## Comments
 
-CFWeaver's parser is incredibly unsophisticated, however this is to our advantage. Any lines which don't begin with `#` or `*` are ignored. This allows any comments or related documentation to be specified _around_ the CFWeaver portion of the document; just note that you should use `-` for comment lists.
+CFWeaver's parser is incredibly unsophisticated, however this is to our advantage. Any lines which don't begin with `#`, `*` or `-` are ignored, and so are `-` lists that come before an _operation_'s first _step_. This allows any comments or related documentation to be specified _around_ the CFWeaver portion of the document. Use `-` rather than `*` for comment lists, and keep them before the first _step_: after a _step_, `-` lines are read as that _step_'s [multi-line results](https://github.com/IanWold/CFWeaver/wiki/Control-Flow-State-Model#multi-line-results).
 
 ```markdown
 This file contains the control flow models for the Items operations.
@@ -164,3 +166,36 @@ This endpoint is located at `/items/{itemId}`.
 * Validate: Valid | NotValid = 400
 * GetFromDatabase: Found = 200 | NotFound = 404 | Error = 500
 ```
+````
+
+## Home
+
+````markdown
+## Install
+
+1. [Download](https://github.com/IanWold/CFWeaver/releases) CFWeaver for your platform
+2. Extract the ZIP file to the location of your choice
+3. Ensure the CFWeaver executable is visible to your terminal
+
+## Learn
+
+* [Syntax for control flow modeling](https://github.com/IanWold/CFWeaver/wiki/Control-Flow-State-Model)
+    * [Parser errors](https://github.com/IanWold/CFWeaver/wiki/Parser-Errors)
+* [CLI reference](https://github.com/IanWold/CFWeaver/wiki/CLI-Reference)
+
+## Quick Start
+
+Save the following as `example.md`:
+
+```
+# Get an Item
+
+* Authenticate: Success | Failure = 403 ? I am not authenticated to access items
+* Validate: Success | Failure = 400 ? the request is invalid
+* GetFromDatabase: Found ? the item exists | Not found = 404 ? the item does not exist | Error = 500 ? The items table errors on select
+* Authorize: Success = 200 | Failure = 401 ? I am not authorized to access the specific item
+```
+
+In your terminal, run `cfweaver example.md -o output.html`.
+
+Run `cfweaver --help` for a summary of the options and the model syntax.
