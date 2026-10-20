@@ -82,6 +82,44 @@ Valid:
 * FirstStep: Result
 ```
 
+## `204` Step names must be unique within an operation
+
+Each step in an operation must have a different name. The same step name can be used in different operations.
+
+Invalid:
+
+```markdown
+* Validate: Valid | NotValid = 400
+* Validate: Valid = 200 | NotValid = 422
+```
+
+Valid:
+
+```markdown
+* ValidateRequest: Valid | NotValid = 400
+* ValidateItem: Valid = 200 | NotValid = 422
+```
+
+## `205` Step has no results
+
+A step must have at least one [result](https://github.com/IanWold/CFWeaver/wiki/Control-Flow-State-Model#results), either after the colon or as a `-` list below the step.
+
+Invalid:
+
+```markdown
+* Authenticate
+* Validate: Valid = 200 | NotValid = 400
+```
+
+Valid:
+
+```markdown
+* Authenticate
+    - Success
+    - Failure = 403
+* Validate: Valid = 200 | NotValid = 400
+```
+
 ## `301` Result has no name
 
 Results must have names.
@@ -128,4 +166,58 @@ Valid:
 
 ```markdown
 * Step: Result = 302 ? myVar = yes & myOtherVar = no
+```
+
+## `304` Result goes to a step that does not exist
+
+When a result [branches](https://github.com/IanWold/CFWeaver/wiki/Control-Flow-State-Model#branching) to another step, that step must be defined in the same operation.
+
+Invalid:
+
+```markdown
+* GetFromDatabase: Found = UpdateOnDatabase | NotFound = 404
+* UpdateInDatabase: Completed = 200 | Error = 500
+```
+
+Valid:
+
+```markdown
+* GetFromDatabase: Found = UpdateInDatabase | NotFound = 404
+* UpdateInDatabase: Completed = 200 | Error = 500
+```
+
+## `305` Result must go to a later step
+
+A result can only [branch](https://github.com/IanWold/CFWeaver/wiki/Control-Flow-State-Model#branching) forward, to a step defined below it. CFWeaver doesn't support loops, so a result can't go back to an earlier step or to its own step.
+
+Invalid:
+
+```markdown
+* Authenticate: Success | Failure = 403
+* Validate: Valid = 200 | Retry = Authenticate
+```
+
+Valid:
+
+```markdown
+* Authenticate: Success | Failure = 403
+* Validate: Valid = 200 | NotValid = 400
+```
+
+## `306` Result on the final step must have a return value
+
+A result without a return value continues to the next step, so the results on the last step of an operation have nowhere to go. Each of them must [return](https://github.com/IanWold/CFWeaver/wiki/Control-Flow-State-Model#returning) a value.
+
+Invalid:
+
+```markdown
+* Authenticate: Success | Failure = 403
+* Validate: Valid | NotValid = 400
+```
+
+Valid:
+
+```markdown
+* Authenticate: Success | Failure = 403
+* Validate: Valid = 200 | NotValid = 400
 ```
