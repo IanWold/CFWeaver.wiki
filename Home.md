@@ -24,3 +24,5 @@ Save the following as `example.md`:
 ```
 
 In your terminal, run `cfweaver example.md -o output.html`.
+
+Run `cfweaver --help` for a summary of the options and the model syntax.
