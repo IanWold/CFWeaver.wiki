@@ -1,5 +1,3 @@
-## CFWeaver CLI
-
 ```
 cfweaver [<InputFileName>]
     [-o|--output <OutputFileName>]
