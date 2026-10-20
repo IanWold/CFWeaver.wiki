@@ -24,37 +24,6 @@ Optional. The format to output: `html`, `md` or `json`. If unspecified, defaults
 
 With `-f json`, CFWeaver outputs every scenario of every operation. Each scenario lists its path through the steps, the value it returns, its conditions in order, and the final value of each variable:
 
-```json
-{
-  "operations": [
-    {
-      "name": "Get Item",
-      "scenarios": [
-        {
-          "path": [
-            {
-              "step": "Authenticate",
-              "result": "Success"
-            },
-            {
-              "step": "GetFromDatabase",
-              "result": "Found"
-            }
-          ],
-          "response": 200,
-          "conditions": [
-            "the item exists"
-          ],
-          "variables": {
-            "Cached": "no"
-          }
-        }
-      ]
-    }
-  ]
-}
-```
-
 ### Examples
 
 ```
