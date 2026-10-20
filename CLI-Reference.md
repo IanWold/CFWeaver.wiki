@@ -20,10 +20,6 @@ _Required_. The relative or absolute path to the output file, or `-` to write th
 
 Optional. The format to output: `html`, `md` or `json`. If unspecified, defaults to `html`.
 
-### JSON Output
-
-With `-f json`, CFWeaver outputs every scenario of every operation. Each scenario lists its path through the steps, the value it returns, its conditions in order, and the final value of each variable:
-
 ### Examples
 
 ```
