@@ -250,7 +250,7 @@ Valid:
 
 Warnings point out likely mistakes in a model that is otherwise valid. CFWeaver writes them to standard error, still writes its output, and exits with code `0`.
 
-### No path reaches this step
+## No path reaches this step
 
 No path through the operation reaches the step, so it never appears in a scenario. This usually means the results before it all return or branch past it.
 
