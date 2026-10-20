@@ -26,7 +26,7 @@ Each _operation_ contains one or more _steps_ in the form of a list bulleted wit
 
 In the REST API example, I might have _steps_ being authentication, validation, and data access, since each of these actions might yield different results that change the flow of the code. As a general rule, a _step_ will almost always be an action followed by a condition that acts based on the result of the action; an "authentication" _step_ will have the action of checking whether the request is authorized followed by the condition that the endpoint will return if it is not authorized.
 
-Each _step_ follows the form `<name>:<results>`, with `<name>` following the same rules as identifiers in most languages: it should contain only alphanumeric characters and not spaces or other special characters.
+Each _step_ follows the form `<name>:<results>`, with `<name>` following the same rules as identifiers in most languages: it should contain only alphanumeric characters and not spaces or other special characters. Each _step_ in an _operation_ must have a different name.
 
 ```markdown
 # Update Item by ID
@@ -64,11 +64,11 @@ What is being modeled above can be expanded to:
 
 * Authentication can either succeed and proceed to validation, or fail and return 403
 * Validation can either be valid and proceed to updating in database, or be invalid and return 400
-* Updating the item in the database will return 200 if it succeeds, but if the item isn't found we return 404. Any other errors return 500.
+* Updating the item in the database will return 200 if it succeeds, but if the item isn't found we return 404. Any other errors return 500. Because a _result_ without a return value proceeds to the next _step_, every _result_ on the last _step_ of an _operation_ must return a value.
 
 ### Branching
 
-Branching can be modeled by specifying a subsequent step in the place of a return value for a particular result.
+Branching can be modeled by specifying a subsequent step in the place of a return value for a particular result. The _step_ must be defined later in the same _operation_; CFWeaver doesn't support loops, so a _result_ can't branch back to an earlier _step_.
 
 ```markdown
 # Upsert Item
@@ -118,6 +118,8 @@ Notice in the above example the variable `DidError` comes _after_ the condition 
 * Authenticate: Success ? DidError = no | Failure = 403 ? DidError = yes & the client is not authenticated to create
 ```
 
+If more than one _result_ along a path assigns the same variable, the output table shows the value from the latest one. Conditions are the exception: as described above, they are chained together with "and".
+
 ### Multi-Line Results
 
 Writing results all out on a single line is a great help for simple steps, but can easily get long and difficult to parse if multiple results or variables are used. To make it easier to write and read, results can be specified on lines below the step definition:
@@ -134,6 +136,9 @@ Writing results all out on a single line is a great help for simple steps, but c
 * GetFromDatabase
     - Found = UpdateOnDatabase
     - NotFound = InsertOnDatabase
+    - Error = 500 ? DidError = yes
+* UpdateOnDatabase
+    - Completed = 200
     - Error = 500 ? DidError = yes
 * InsertOnDatabase
     - Completed = 200
