@@ -16,11 +16,46 @@ _Required._ The relative or absolute path to the input file containing the contr
 
 `OutputFileName`
 
-_Required_. The relative or absolute path to the output file. If the directory or file doesn't exist, CFWeaver creates them.
+_Required_. The relative or absolute path to the output file, or `-` to write the output to standard output. If the directory or file doesn't exist, CFWeaver creates them.
 
 `OutputFormat`
 
-Optional. The file format to output; either `html` or `md`. If unspecified, defaults to `html`.
+Optional. The format to output: `html`, `md` or `json`. If unspecified, defaults to `html`.
+
+### JSON Output
+
+With `-f json`, CFWeaver outputs every scenario of every operation. Each scenario lists its path through the steps, the value it returns, its conditions in order, and the final value of each variable:
+
+```json
+{
+  "operations": [
+    {
+      "name": "Get Item",
+      "scenarios": [
+        {
+          "path": [
+            {
+              "step": "Authenticate",
+              "result": "Success"
+            },
+            {
+              "step": "GetFromDatabase",
+              "result": "Found"
+            }
+          ],
+          "response": 200,
+          "conditions": [
+            "the item exists"
+          ],
+          "variables": {
+            "Cached": "no"
+          }
+        }
+      ]
+    }
+  ]
+}
+```
 
 ### Examples
 
@@ -28,11 +63,17 @@ Optional. The file format to output; either `html` or `md`. If unspecified, defa
 cfweaver input.md -o C:/CFWeaverOutput/output.html
 
 cfweaver C:/CFWeaver/myApi.md -o output.md -f md
+
+cfweaver myApi.md -o - -f json
 ```
 
-### Notes
+### Output, Errors and Exit Codes
 
-During the operation, logs and errors are output on the standard channel, whereas the compiled result (in HTML or Markdown) is only written to the specified output path.
+Progress messages are written to standard output. When the output is written to standard output with `-o -`, the progress messages are left out, so standard output contains only the result.
+
+Errors and warnings are written to standard error. The model's errors are described in [Parser Errors](https://github.com/IanWold/CFWeaver/wiki/Parser-Errors); error `2` means the input file doesn't exist.
+
+CFWeaver exits with code `0` when it writes the output, even if there are warnings. It exits with code `1` when the input file doesn't exist or the model has errors, and in that case it writes no output.
 
 ## Help and Version
 
@@ -41,3 +82,5 @@ cfweaver [-h|--help]
 
 cfweaver --version
 ```
+
+`--help`, or running `cfweaver` with no arguments, lists the arguments and options and then prints a short guide to the model syntax with a worked example.
