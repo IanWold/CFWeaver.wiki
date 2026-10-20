@@ -47,7 +47,7 @@ Invalid:
 Valid:
 
 ```markdown
-* Step: Result
+* Step: Result = 200
 ```
 
 ## `202` Step has no name
@@ -63,7 +63,7 @@ Invalid:
 Valid:
 
 ```markdown
-* Step: Result
+* Step: Result = 200
 ```
 
 ## `203` Step names must not contain spaces
@@ -79,7 +79,7 @@ Invalid:
 Valid:
 
 ```markdown
-* FirstStep: Result
+* FirstStep: Result = 200
 ```
 
 ## `204` Step names must be unique within an operation
@@ -120,6 +120,30 @@ Valid:
 * Validate: Valid = 200 | NotValid = 400
 ```
 
+## `206` Step must come after an operation heading
+
+Every step must be listed under an [operation](https://github.com/IanWold/CFWeaver/wiki/Control-Flow-State-Model#operations) header. To write a list before the first operation, use `-` instead of `*`.
+
+Invalid:
+
+```markdown
+* Note: this file models the Items API
+
+# Get Item
+
+* Authenticate: Success = 200 | Failure = 403
+```
+
+Valid:
+
+```markdown
+- Note: this file models the Items API
+
+# Get Item
+
+* Authenticate: Success = 200 | Failure = 403
+```
+
 ## `301` Result has no name
 
 Results must have names.
@@ -133,7 +157,7 @@ Invalid:
 Valid:
 
 ```markdown
-* Step: Success | NotFound | Failure
+* Step: Success = 200 | NotFound = 404 | Failure = 500
 ```
 
 ## `302` No return or goto value given for result
@@ -221,3 +245,19 @@ Valid:
 * Authenticate: Success | Failure = 403
 * Validate: Valid = 200 | NotValid = 400
 ```
+
+# Warnings
+
+Warnings point out likely mistakes in a model that is otherwise valid. CFWeaver writes them to standard error, still writes its output, and exits with code `0`.
+
+### No path reaches this step
+
+No path through the operation reaches the step, so it never appears in a scenario. This usually means the results before it all return or branch past it.
+
+```markdown
+* First: Done = 200 | Skip = Third
+* Second: Done = 201
+* Third: Done = 202
+```
+
+Here `First` either returns `200` or branches to `Third`, so `Second` is never reached.
