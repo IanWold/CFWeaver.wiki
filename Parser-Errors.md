@@ -278,6 +278,22 @@ Valid:
 * Step: Failure => 400 ? sort and order are both missing | Success => 200
 ```
 
+## `309` Result has a backtick that is never closed; literal text goes between a pair of backticks
+
+Text between backticks is [literal](https://github.com/IanWold/CFWeaver/wiki/Control-Flow-State-Model#reserved-characters), so reserved characters such as `|` and `&` inside it don't split the result. When a backtick is never closed, CFWeaver can't tell where the literal text was meant to end, so it reports an error rather than guess. To include a backtick in literal text, wrap the text in two backticks instead of one.
+
+Invalid:
+
+```markdown
+* Step: Low => 400 ? `limit < 1 | Ok => 200
+```
+
+Valid:
+
+```markdown
+* Step: Low => 400 ? `limit < 1` | Ok => 200
+```
+
 # Warnings
 
 Warnings point out likely mistakes in a model that is otherwise well-formed. Their codes start at `1001`. CFWeaver writes them to standard error, or into its report with `--check -f json`, still writes its output, and exits with code `0`.
