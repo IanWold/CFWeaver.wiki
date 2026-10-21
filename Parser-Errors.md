@@ -246,11 +246,43 @@ Valid:
 * Validate: Valid = 200 | NotValid = 400
 ```
 
+## `307` Return or goto value must be a number or a single step name; variables go after `?`
+
+After a result's `=` comes either a number to [return](https://github.com/IanWold/CFWeaver/wiki/Control-Flow-State-Model#returning) or the name of a step to [branch](https://github.com/IanWold/CFWeaver/wiki/Control-Flow-State-Model#branching) to, and nothing else. [Variables](https://github.com/IanWold/CFWeaver/wiki/Control-Flow-State-Model#variables) and conditions go after a `?`.
+
+Invalid:
+
+```markdown
+* Step: Success = 200 & Flag=yes
+```
+
+Valid:
+
+```markdown
+* Step: Success = 200 ? Flag=yes
+```
+
+## `308` Result has more than one condition; `&` separates variables, so it can't appear in a condition
+
+Everything after a result's `?` is split at each `&`. Each part written `name=value`, where the name is a single word, is a [variable](https://github.com/IanWold/CFWeaver/wiki/Control-Flow-State-Model#variables), and any other part is the result's condition. A result can have only one condition, so a condition can't contain `&`.
+
+Invalid:
+
+```markdown
+* Step: Failure = 400 ? sort & order are both missing | Success = 200
+```
+
+Valid:
+
+```markdown
+* Step: Failure = 400 ? sort and order are both missing | Success = 200
+```
+
 # Warnings
 
-Warnings point out likely mistakes in a model that is otherwise valid. CFWeaver writes them to standard error, still writes its output, and exits with code `0`.
+Warnings point out likely mistakes in a model that is otherwise well-formed. Their codes start at `1001`. CFWeaver writes them to standard error, or into its report with `--check -f json`, still writes its output, and exits with code `0`.
 
-## No path reaches this step
+## `1001` No path reaches this step
 
 No path through the operation reaches the step, so it never appears in a scenario. This usually means the results before it all return or branch past it.
 
