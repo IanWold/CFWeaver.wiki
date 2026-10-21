@@ -84,7 +84,7 @@ If no path through the _operation_ reaches a _step_, for example because every _
 
 A result can optionally specify the conditions that cause it to happen. While conditions aren't strictly required, they are vital to the utility of CFWeaver. When computing the possible control flow paths, CFWeaver keeps track of the conditions associated with each path. These conditions ultimately determine the nature of a test scenario for each path; the system under test will need to be made to meet these conditions for the test.
 
-Conditions can be written out as sentences and follow a question mark (`?`) at the end of the result definition. Multiple conditions are chained together with "and" when the scenario table is generated.
+Conditions can be written out as sentences and follow a question mark (`?`) at the end of the result definition. A result has at most one condition, and the conditions of the results along a path are chained together with "and" when the scenario table is generated.
 
 ```markdown
 # Delete Item
@@ -96,9 +96,9 @@ Conditions can be written out as sentences and follow a question mark (`?`) at t
 
 ### Variables
 
-Results can specify zero or more _variables_ to assign for the step, which appear in the output table in the same way the conditions do. Variables are defined in the same space as conditions, with a syntax that is similar to URL query strings.
+Results can specify zero or more _variables_ to assign for the step, each of which gets its own column in the output table. Variables are defined in the same space as conditions, with a syntax that is similar to URL query strings.
 
-After the `?`, a variable can be defined with `myVar = value`, where `myVar` is the name of the variable and `value` is its value. Multiple variables can be specified with `&`:
+After the `?`, a variable can be defined with `myVar = value`, where `myVar` is the name of the variable and `value` is its value. The name must be a single word made of letters, digits, `_`, `-` or `.`; anything after the `?` that isn't in this form is the result's condition. Multiple variables, and the condition, are separated with `&`. A result can set variables without having a condition, as `Success` does here:
 
 ```markdown
 # Create Item
@@ -121,6 +121,12 @@ Notice in the above example the variable `DidError` comes _after_ the condition 
 ```
 
 If more than one _result_ along a path assigns the same variable, the output table shows the value from the latest one. Conditions are the exception: as described above, they are chained together with "and".
+
+Variables always go after the `?`. Writing them straight after a return value, as in `Success = 201 & DidError = no`, is an [error](https://github.com/IanWold/CFWeaver/wiki/Parser-Errors).
+
+### Reserved Characters
+
+`|` separates _results_, and `&` separates a _result_'s variables and condition, so neither can appear in a _result_ name, condition or variable value. A _result_ name also can't contain `=` or `?`, since the first of each marks where its return value and its condition and variables begin. After the `?`, both are ordinary text, so a condition such as `limit + offset = 10000` works as written. Any other punctuation, including commas, quotes and `<`, is fine: CFWeaver escapes it in the HTML and CSV output.
 
 ### Multi-Line Results
 
@@ -149,9 +155,11 @@ Writing results all out on a single line is a great help for simple steps, but c
 
 In this example, specifying the results using `-` as the list bullet is equivalent to enumerating the results with `|` on the same line as the step definition.
 
-## Comments
+## Descriptions and Comments
 
-CFWeaver's parser is incredibly unsophisticated, however this is to our advantage. Any lines which don't begin with `#`, `*` or `-` are ignored, and so are `-` lists that come before an _operation_'s first _step_. This allows any comments or related documentation to be specified _around_ the CFWeaver portion of the document. Use `-` rather than `*` for comment lists, and keep them before the first _step_: after a _step_, `-` lines are read as that _step_'s [multi-line results](https://github.com/IanWold/CFWeaver/wiki/Control-Flow-State-Model#multi-line-results).
+CFWeaver's parser is incredibly unsophisticated, however this is to our advantage. Text between an _operation_'s header and its first _step_, including `-` lists, is that _operation_'s description, and text before the first _operation_ describes the whole file. CFWeaver copies descriptions into the HTML, Markdown and JSON output, which makes them a good place for source references, assumptions and preconditions. Use `-` rather than `*` for lists in a description, since `*` starts a _step_.
+
+After an _operation_'s first _step_, `-` lines are read as the preceding _step_'s [multi-line results](https://github.com/IanWold/CFWeaver/wiki/Control-Flow-State-Model#multi-line-results), and any other text is ignored, so comments there don't appear in the output.
 
 ```markdown
 This file contains the control flow models for the Items operations.
@@ -166,3 +174,5 @@ This endpoint is located at `/items/{itemId}`.
 * Validate: Valid | NotValid = 400
 * GetFromDatabase: Found = 200 | NotFound = 404 | Error = 500
 ```
+
+Here, the first line describes the whole file, and the endpoint's location and the `itemId` list describe the Get Item operation.
