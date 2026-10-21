@@ -304,3 +304,39 @@ The result [returns](https://github.com/IanWold/CFWeaver/wiki/Control-Flow-State
 ```
 
 Here `Found` returns the text `UpdateInDatabase` instead of going to that step, so no path reaches `UpdateInDatabase`, and CFWeaver warns about that too. Writing `Found = UpdateInDatabase` fixes both.
+
+## `1003` Step looks like it calls an operation, but doesn't handle one of its return values
+
+The step has the same name as another operation, so it's read as calling it as a [sub-operation](https://github.com/IanWold/CFWeaver/wiki/Control-Flow-State-Model#sub-operations), and its results should be that operation's return values. One of those return values isn't among the step's results, so the model doesn't say what happens when the operation returns it. The warning names the operation and the return value.
+
+```markdown
+# Get Item
+
+* Authenticate: Valid | Invalid => 401
+* Lookup: Found => 200 | NotFound => 404
+
+# Authenticate
+
+* CheckToken: Valid | Missing => Invalid
+* LoadUser: Found => Valid | NotFound => Invalid | Error => Error
+```
+
+Here Authenticate can return `Error`, but the `Authenticate` step in Get Item has no `Error` result. Adding one, such as `Error => 500`, fixes it. If the step isn't meant to call the operation, rename one of them.
+
+## `1004` Step looks like it calls an operation that never returns one of its results
+
+The step has the same name as another operation, so it's read as calling it as a [sub-operation](https://github.com/IanWold/CFWeaver/wiki/Control-Flow-State-Model#sub-operations), but one of the step's results isn't a value that operation returns. This usually means a typo, or that the operation no longer returns that value. The warning names the operation and the result.
+
+```markdown
+# Get Item
+
+* Authenticate: Valid | Invalid => 401 | Expired => 401
+* Lookup: Found => 200 | NotFound => 404
+
+# Authenticate
+
+* CheckToken: Valid | Missing => Invalid | Expired => Invalid
+* LoadUser: Found => Valid | NotFound => Invalid
+```
+
+Here Authenticate returns `Invalid` when the token has expired, so the `Expired` result in Get Item never happens.
