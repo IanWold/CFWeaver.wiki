@@ -188,6 +188,8 @@ Here the `Authenticate` _step_ in Get Item calls the Authenticate _operation_, w
 
 CFWeaver doesn't combine the _operations_' scenarios. Each keeps its own table, so Get Item has one scenario for `Invalid`, and Authenticate's table shows the three ways to cause it. CFWeaver does check that the two agree, and [warns](https://github.com/IanWold/CFWeaver/wiki/Parser-Errors#warnings) if the _step_ leaves out one of the _operation_'s return values, or has a _result_ the _operation_ never returns.
 
+In the output, each _operation_ links to the _sub-operations_ it calls and to the _operations_ that call it, and notes that a caller's table shows only the value each call returns. [Modeling Recipes](https://github.com/IanWold/CFWeaver/wiki/Modeling-Recipes) shows how _sub-operations_ can model loops, and when a _sub-operation_ needs more than one return value.
+
 ## Descriptions and Comments
 
 CFWeaver's parser is incredibly unsophisticated, however this is to our advantage. Text between an _operation_'s header and its first _step_, including `-` lists, is that _operation_'s description, and text before the first _operation_ describes the whole file. CFWeaver copies descriptions into the HTML, Markdown and JSON output, which makes them a good place for source references, assumptions and preconditions. Use `-` rather than `*` for lists in a description, since `*` starts a _step_.
