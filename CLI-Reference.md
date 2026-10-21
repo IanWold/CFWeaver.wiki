@@ -19,14 +19,14 @@ _Required_ unless `--check` is given. The relative or absolute path to the outpu
 
 `OutputFormat`
 
-Optional. The format to output: `html`, `md` or `json`. If unspecified, defaults to `html`. Every format includes each operation's [description](https://github.com/IanWold/CFWeaver/wiki/Control-Flow-State-Model#descriptions-and-comments) and its scenarios; the HTML and Markdown formats also include a diagram of each operation, with its return values drawn as end states. The HTML report loads its stylesheet and the Mermaid library, which draws the diagrams, from public CDNs, so it needs an internet connection to display fully.
+Optional. The format to output: `html`, `md` or `json`. If unspecified, defaults to `html`. Every format includes each operation's [description](https://github.com/IanWold/CFWeaver/wiki/Control-Flow-State-Model#descriptions-and-comments) and its scenarios; the HTML and Markdown formats also include a diagram of each operation, with its return values drawn as end states. In the JSON output, each scenario's `response` is a number if the returned value is an integer, such as `404`, and a string otherwise. The HTML report loads its stylesheet and the Mermaid library, which draws the diagrams, from public CDNs, so it needs an internet connection to display fully.
 
 `--check`
 
 Optional. Only checks that the model is well-formed, and writes no output even if an output path is given. If the model is well-formed, CFWeaver prints a summary with each operation's scenario count; otherwise it prints the errors. Warnings and exit codes are the same as for a normal run.
 
 ```
-Warning 1001 (line 12 "* Notify: Sent = 204"): No path reaches this step.
+Warning 1001 (line 12 "* Notify: Sent => 204"): No path reaches this step.
 Model is well-formed: 2 operations, 9 scenarios.
   Get an Item: 5 scenarios
   Delete an Item: 4 scenarios
