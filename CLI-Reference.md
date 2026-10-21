@@ -19,11 +19,24 @@ _Required_ unless `--check` is given. The relative or absolute path to the outpu
 
 `OutputFormat`
 
-Optional. The format to output: `html`, `md` or `json`. If unspecified, defaults to `html`.
+Optional. The format to output: `html`, `md` or `json`. If unspecified, defaults to `html`. Every format includes each operation's [description](https://github.com/IanWold/CFWeaver/wiki/Control-Flow-State-Model#descriptions-and-comments) and its scenarios; the HTML and Markdown formats also include a diagram of each operation, with its return values drawn as end states. The HTML report loads its stylesheet and the Mermaid library, which draws the diagrams, from public CDNs, so it needs an internet connection to display fully.
 
 `--check`
 
-Optional. Only validates the model, and writes no output even if an output path is given. If the model is valid, CFWeaver prints a summary such as `Model is valid: 2 operations, 9 scenarios.`; otherwise it prints the errors. Warnings and exit codes are the same as for a normal run.
+Optional. Only checks that the model is well-formed, and writes no output even if an output path is given. If the model is well-formed, CFWeaver prints a summary with each operation's scenario count; otherwise it prints the errors. Warnings and exit codes are the same as for a normal run.
+
+```
+Warning 1001 (line 12 "* Notify: Sent = 204"): No path reaches this step.
+Model is well-formed: 2 operations, 9 scenarios.
+  Get an Item: 5 scenarios
+  Delete an Item: 4 scenarios
+```
+
+A well-formed model isn't necessarily an accurate one: `--check` doesn't compare the model with the system it describes.
+
+With `-f json`, `--check` prints a JSON report to standard output instead, including any errors and warnings, and writes nothing to standard error.
+
+Each diagnostic's `severity` is `error` or `warning`. `line` and `text` give the line of the model it refers to, and are `null` for errors about the whole run, such as a missing input file.
 
 ### Examples
 
@@ -35,15 +48,17 @@ cfweaver C:/CFWeaver/myApi.md -o output.md -f md
 cfweaver myApi.md -o - -f json
 
 cfweaver myApi.md --check
+
+cfweaver myApi.md --check -f json
 ```
 
 ### Output, Errors and Exit Codes
 
 Progress messages are written to standard output. When the output is written to standard output with `-o -`, the progress messages are left out, so standard output contains only the result.
 
-Errors and warnings are written to standard error. The model's errors are described in [Parser Errors](https://github.com/IanWold/CFWeaver/wiki/Parser-Errors); error `2` means the input file doesn't exist, and error `3` means no output path was given.
+Errors and warnings are written to standard error, except with `--check -f json`, which includes them in its report. The model's errors and warnings are described in [Parser Errors](https://github.com/IanWold/CFWeaver/wiki/Parser-Errors); error `2` means the input file doesn't exist, and error `3` means no output path was given.
 
-CFWeaver exits with code `0` when it writes the output, or when `--check` finds the model valid, even if there are warnings. It exits with code `1` when the input file doesn't exist, no output path was given, or the model has errors, and in that case it writes no output.
+CFWeaver exits with code `0` when it writes the output, or when `--check` finds the model well-formed, even if there are warnings. It exits with code `1` when the input file doesn't exist, no output path was given, or the model has errors, and in that case it writes no output.
 
 ## Help and Version
 
@@ -54,3 +69,5 @@ cfweaver --version
 ```
 
 `--help`, or running `cfweaver` with no arguments, lists the arguments and options and then prints a short guide to the model syntax with a worked example.
+
+`--version` prints the version of CFWeaver. The JSON output and the `--check -f json` report record it in their `generator` field, and the HTML report in a `generator` meta tag.
