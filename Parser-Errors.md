@@ -47,7 +47,7 @@ Invalid:
 Valid:
 
 ```markdown
-* Step: Result = 200
+* Step: Result => 200
 ```
 
 ## `202` Step has no name
@@ -63,7 +63,7 @@ Invalid:
 Valid:
 
 ```markdown
-* Step: Result = 200
+* Step: Result => 200
 ```
 
 ## `203` Step names must not contain spaces
@@ -79,7 +79,7 @@ Invalid:
 Valid:
 
 ```markdown
-* FirstStep: Result = 200
+* FirstStep: Result => 200
 ```
 
 ## `204` Step names must be unique within an operation
@@ -89,15 +89,15 @@ Each step in an operation must have a different name. The same step name can be 
 Invalid:
 
 ```markdown
-* Validate: Valid | NotValid = 400
-* Validate: Valid = 200 | NotValid = 422
+* Validate: Valid | NotValid => 400
+* Validate: Valid => 200 | NotValid => 422
 ```
 
 Valid:
 
 ```markdown
-* ValidateRequest: Valid | NotValid = 400
-* ValidateItem: Valid = 200 | NotValid = 422
+* ValidateRequest: Valid | NotValid => 400
+* ValidateItem: Valid => 200 | NotValid => 422
 ```
 
 ## `205` Step has no results
@@ -108,7 +108,7 @@ Invalid:
 
 ```markdown
 * Authenticate
-* Validate: Valid = 200 | NotValid = 400
+* Validate: Valid => 200 | NotValid => 400
 ```
 
 Valid:
@@ -116,8 +116,8 @@ Valid:
 ```markdown
 * Authenticate
     - Success
-    - Failure = 403
-* Validate: Valid = 200 | NotValid = 400
+    - Failure => 403
+* Validate: Valid => 200 | NotValid => 400
 ```
 
 ## `206` Step must come after an operation heading
@@ -131,7 +131,7 @@ Invalid:
 
 # Get Item
 
-* Authenticate: Success = 200 | Failure = 403
+* Authenticate: Success => 200 | Failure => 403
 ```
 
 Valid:
@@ -141,7 +141,7 @@ Valid:
 
 # Get Item
 
-* Authenticate: Success = 200 | Failure = 403
+* Authenticate: Success => 200 | Failure => 403
 ```
 
 ## `301` Result has no name
@@ -157,12 +157,12 @@ Invalid:
 Valid:
 
 ```markdown
-* Step: Success = 200 | NotFound = 404 | Failure = 500
+* Step: Success => 200 | NotFound => 404 | Failure => 500
 ```
 
 ## `302` No return or goto value given for result
 
-If a result name is succeeded by an equal sign (`=`) it must be followed by a return value or a step name.
+A result's `=>` must be followed by a value to [return](https://github.com/IanWold/CFWeaver/wiki/Control-Flow-State-Model#returning), and its `=` by the name of a step to [branch](https://github.com/IanWold/CFWeaver/wiki/Control-Flow-State-Model#branching) to.
 
 Invalid:
 
@@ -173,7 +173,7 @@ Invalid:
 Valid:
 
 ```markdown
-* Step: Result = 200
+* Step: Result => 200
 ```
 
 ## `303` Result must not contain variables with duplicate names
@@ -183,31 +183,31 @@ If a result defines variables, it can not define the same variable more than onc
 Invalid:
 
 ```markdown
-* Step: Result = 302 ? myVar = yes & myVar = no
+* Step: Result => 302 ? myVar = yes & myVar = no
 ```
 
 Valid:
 
 ```markdown
-* Step: Result = 302 ? myVar = yes & myOtherVar = no
+* Step: Result => 302 ? myVar = yes & myOtherVar = no
 ```
 
-## `304` Result goes to a step that does not exist
+## `304` Result goes to a step that does not exist; use `=>` to return a value
 
-When a result [branches](https://github.com/IanWold/CFWeaver/wiki/Control-Flow-State-Model#branching) to another step, that step must be defined in the same operation.
+When a result [branches](https://github.com/IanWold/CFWeaver/wiki/Control-Flow-State-Model#branching) to another step with `=`, that step must be defined in the same operation. Because `=` always names a step, a value written after it, such as `NotFound = 404`, also gives this error; use `=>` to [return](https://github.com/IanWold/CFWeaver/wiki/Control-Flow-State-Model#returning) a value. Models written for earlier versions of CFWeaver, which returned numbers with `=`, give this error for each of their return values.
 
 Invalid:
 
 ```markdown
 * GetFromDatabase: Found = UpdateOnDatabase | NotFound = 404
-* UpdateInDatabase: Completed = 200 | Error = 500
+* UpdateInDatabase: Completed => 200 | Error => 500
 ```
 
 Valid:
 
 ```markdown
-* GetFromDatabase: Found = UpdateInDatabase | NotFound = 404
-* UpdateInDatabase: Completed = 200 | Error = 500
+* GetFromDatabase: Found = UpdateInDatabase | NotFound => 404
+* UpdateInDatabase: Completed => 200 | Error => 500
 ```
 
 ## `305` Result must go to a later step
@@ -217,49 +217,49 @@ A result can only [branch](https://github.com/IanWold/CFWeaver/wiki/Control-Flow
 Invalid:
 
 ```markdown
-* Authenticate: Success | Failure = 403
-* Validate: Valid = 200 | Retry = Authenticate
+* Authenticate: Success | Failure => 403
+* Validate: Valid => 200 | Retry = Authenticate
 ```
 
 Valid:
 
 ```markdown
-* Authenticate: Success | Failure = 403
-* Validate: Valid = 200 | NotValid = 400
+* Authenticate: Success | Failure => 403
+* Validate: Valid => 200 | NotValid => 400
 ```
 
-## `306` Result on the final step must have a return value
+## `306` Result on the final step must return a value with `=>`
 
-A result without a return value continues to the next step, so the results on the last step of an operation have nowhere to go. Each of them must [return](https://github.com/IanWold/CFWeaver/wiki/Control-Flow-State-Model#returning) a value.
+A result without a return value continues to the next step, so the results on the last step of an operation have nowhere to go. Each of them must [return](https://github.com/IanWold/CFWeaver/wiki/Control-Flow-State-Model#returning) a value with `=>`.
 
 Invalid:
 
 ```markdown
-* Authenticate: Success | Failure = 403
-* Validate: Valid | NotValid = 400
+* Authenticate: Success | Failure => 403
+* Validate: Valid | NotValid => 400
 ```
 
 Valid:
 
 ```markdown
-* Authenticate: Success | Failure = 403
-* Validate: Valid = 200 | NotValid = 400
+* Authenticate: Success | Failure => 403
+* Validate: Valid => 200 | NotValid => 400
 ```
 
-## `307` Return or goto value must be a number or a single step name; variables go after `?`
+## `307` A goto must be a single step name, and a return value can't contain `&` or `=`; variables go after `?`
 
-After a result's `=` comes either a number to [return](https://github.com/IanWold/CFWeaver/wiki/Control-Flow-State-Model#returning) or the name of a step to [branch](https://github.com/IanWold/CFWeaver/wiki/Control-Flow-State-Model#branching) to, and nothing else. [Variables](https://github.com/IanWold/CFWeaver/wiki/Control-Flow-State-Model#variables) and conditions go after a `?`.
+After a result's `=` comes the name of a single step to [branch](https://github.com/IanWold/CFWeaver/wiki/Control-Flow-State-Model#branching) to, and after its `=>` a value to [return](https://github.com/IanWold/CFWeaver/wiki/Control-Flow-State-Model#returning), which can't contain `&` or `=`. [Variables](https://github.com/IanWold/CFWeaver/wiki/Control-Flow-State-Model#variables) and conditions go after a `?`.
 
 Invalid:
 
 ```markdown
-* Step: Success = 200 & Flag=yes
+* Step: Success => 200 & Flag=yes
 ```
 
 Valid:
 
 ```markdown
-* Step: Success = 200 ? Flag=yes
+* Step: Success => 200 ? Flag=yes
 ```
 
 ## `308` Result has more than one condition; `&` separates variables, so it can't appear in a condition
@@ -269,13 +269,13 @@ Everything after a result's `?` is split at each `&`. Each part written `name=va
 Invalid:
 
 ```markdown
-* Step: Failure = 400 ? sort & order are both missing | Success = 200
+* Step: Failure => 400 ? sort & order are both missing | Success => 200
 ```
 
 Valid:
 
 ```markdown
-* Step: Failure = 400 ? sort and order are both missing | Success = 200
+* Step: Failure => 400 ? sort and order are both missing | Success => 200
 ```
 
 # Warnings
@@ -287,9 +287,20 @@ Warnings point out likely mistakes in a model that is otherwise well-formed. The
 No path through the operation reaches the step, so it never appears in a scenario. This usually means the results before it all return or branch past it.
 
 ```markdown
-* First: Done = 200 | Skip = Third
-* Second: Done = 201
-* Third: Done = 202
+* First: Done => 200 | Skip = Third
+* Second: Done => 201
+* Third: Done => 202
 ```
 
 Here `First` either returns `200` or branches to `Third`, so `Second` is never reached.
+
+## `1002` Result returns the name of a step; use `=` to go to that step
+
+The result [returns](https://github.com/IanWold/CFWeaver/wiki/Control-Flow-State-Model#returning) text that is also the name of a step in the operation. That usually means it was meant to [branch](https://github.com/IanWold/CFWeaver/wiki/Control-Flow-State-Model#branching) to the step, which is written with `=`.
+
+```markdown
+* GetFromDatabase: Found => UpdateInDatabase | NotFound => 404
+* UpdateInDatabase: Completed => 200 | Error => 500
+```
+
+Here `Found` returns the text `UpdateInDatabase` instead of going to that step, so no path reaches `UpdateInDatabase`, and CFWeaver warns about that too. Writing `Found = UpdateInDatabase` fixes both.
