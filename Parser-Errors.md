@@ -1,3 +1,5 @@
+Every error and warning CFWeaver reports, with examples. `cfweaver help <code>` prints a single entry, such as `cfweaver help 309`, and `cfweaver help errors` prints this whole page.
+
 ## `1` Input contains no operation definitions
 
 The input markdown file must contain one or more [operations](https://github.com/IanWold/CFWeaver/wiki/Control-Flow-State-Model#operations) defined as H1 headers:
@@ -7,6 +9,22 @@ The input markdown file must contain one or more [operations](https://github.com
 
 Steps...
 ```
+
+## `2` Specified input file does not exist
+
+The input file must exist. A relative path is resolved from the current directory.
+
+## `3` No output path given; use `-o <path>`, `-o -` for stdout, or `--check` to only validate the model
+
+CFWeaver needs somewhere to write its output. Give a file with `-o`, use `-o -` to write to standard output, or use `--check` to only check that the model is well-formed.
+
+## `4` --self-contained applies only to HTML output
+
+`--self-contained` embeds the diagram library in the HTML report, so it can't be used with `-f md` or `-f json`.
+
+## `5` No help topic with that name; run `cfweaver help` to list the topics
+
+`cfweaver help` takes `recipes`, `errors`, or an error or warning code such as `309`. Run `cfweaver help` on its own to list the topics.
 
 ## `101` Operation contains no step definitions
 

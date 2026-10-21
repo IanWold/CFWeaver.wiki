@@ -1,4 +1,4 @@
-The model syntax is small; most of the work is deciding what to model. These recipes cover patterns that come up often, especially when modeling existing code. They're suggestions, not rules: the best model is the one that makes the scenarios you need to test clear.
+The model syntax is small; most of the work is deciding what to model. These recipes cover patterns that come up often, especially when modeling existing code. They're suggestions, not rules: the best model is the one that makes the scenarios you need to test clear. `cfweaver help recipes` prints this page.
 
 ## What Needs a Step
 

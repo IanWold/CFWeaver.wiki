@@ -63,7 +63,7 @@ cfweaver myApi.md -o report.html --self-contained
 
 Progress messages are written to standard output. When the output is written to standard output with `-o -`, the progress messages are left out, so standard output contains only the result.
 
-Errors and warnings are written to standard error, except with `--check -f json`, which includes them in its report. The model's errors and warnings are described in [Parser Errors](https://github.com/IanWold/CFWeaver/wiki/Parser-Errors); error `2` means the input file doesn't exist, error `3` means no output path was given, and error `4` means `--self-contained` was given with a format other than HTML.
+Errors and warnings are written to standard error, except with `--check -f json`, which includes them in its report. The model's errors and warnings are described in [Parser Errors](https://github.com/IanWold/CFWeaver/wiki/Parser-Errors); error `2` means the input file doesn't exist, error `3` means no output path was given, error `4` means `--self-contained` was given with a format other than HTML, and error `5` means `cfweaver help` was given a topic it doesn't have.
 
 CFWeaver exits with code `0` when it writes the output, or when `--check` finds the model well-formed, even if there are warnings. It exits with code `1` when the input file doesn't exist, no output path was given, `--self-contained` was given without HTML output, or the model has errors, and in that case it writes no output.
 
@@ -72,9 +72,19 @@ CFWeaver exits with code `0` when it writes the output, or when `--check` finds 
 ```
 cfweaver [-h|--help]
 
+cfweaver help [<topic>]
+
 cfweaver --version
 ```
 
 `--help`, or running `cfweaver` with no arguments, lists the arguments and options and then prints a short guide to the model syntax with a worked example.
+
+`cfweaver help` prints longer guides that are built into CFWeaver, so they're available without internet access. With no topic, it lists the topics:
+
+* `recipes` prints [Modeling Recipes](https://github.com/IanWold/CFWeaver/wiki/Modeling-Recipes).
+* `errors` prints [Parser Errors](https://github.com/IanWold/CFWeaver/wiki/Parser-Errors), which describes every error and warning.
+* An error or warning code, such as `309`, prints just that entry from Parser Errors.
+
+An unknown topic is error `5`.
 
 `--version` prints the version of CFWeaver. The JSON output and the `--check -f json` report record it in their `generator` field, and the HTML report in a `generator` meta tag.
