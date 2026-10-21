@@ -141,6 +141,17 @@ Variables always go after the `?`. Writing them straight after a return value, a
 
 `|` separates _results_, and `&` separates a _result_'s variables and condition, so neither can appear in a _result_ name, return value, condition or variable value. A _result_ name or return value also can't contain `=` or `?`, since the first `=` marks where its return value (`=>`) or branch (`=`) begins, and the first `?` where its condition and variables begin. After the `?`, both are ordinary text, so a condition such as `limit + offset = 10000` works as written. Any other punctuation, including commas, quotes and `<`, is fine: CFWeaver escapes it in the HTML and CSV output.
 
+Text between backticks is literal: none of these characters is reserved inside it, which makes it easy to copy code into a model.
+
+```markdown
+# Search Items
+
+* Validate: Valid | Invalid => 400 ? `limit < 1 || limit > 100` & Query = `limit=0&offset=5`
+* Search: Found => `Results.Ok(items)` | Failed => 500
+```
+
+The backticks stay in the output, so the Markdown and HTML reports show the text as code. As in Markdown, text between two backticks can contain a single one: ``` ``it's a ` mark`` ```. A backtick that's never closed is an [error](https://github.com/IanWold/CFWeaver/wiki/Parser-Errors).
+
 ### Multi-Line Results
 
 Writing results all out on a single line is a great help for simple steps, but can easily get long and difficult to parse if multiple results or variables are used. To make it easier to write and read, results can be specified on lines below the step definition:
