@@ -168,6 +168,26 @@ Writing results all out on a single line is a great help for simple steps, but c
 
 In this example, specifying the results using `-` as the list bullet is equivalent to enumerating the results with `|` on the same line as the step definition.
 
+## Sub-operations
+
+Some logic is shared by many _operations_, like authentication, or is involved enough to deserve its own model, like loading an item from a cache or a database. You can model it as an _operation_ of its own and call it from a _step_: a _step_ with the same name as another _operation_ is read as calling it, and its _results_ should be that _operation_'s return values.
+
+```markdown
+# Get Item
+
+* Authenticate: Valid | Invalid => 401
+* Lookup: Found => 200 | NotFound => 404
+
+# Authenticate
+
+* CheckToken: Valid | Missing => Invalid ? no token is sent | Expired => Invalid ? the token has expired
+* LoadUser: Found => Valid | NotFound => Invalid ? the token's user was deleted
+```
+
+Here the `Authenticate` _step_ in Get Item calls the Authenticate _operation_, which returns `Valid` or `Invalid`. Get Item handles both: `Valid` continues to `Lookup`, and `Invalid` returns 401. Because _step_ names can't contain spaces, only an _operation_ whose name is a single word can be called this way, and the names must match exactly.
+
+CFWeaver doesn't combine the _operations_' scenarios. Each keeps its own table, so Get Item has one scenario for `Invalid`, and Authenticate's table shows the three ways to cause it. CFWeaver does check that the two agree, and [warns](https://github.com/IanWold/CFWeaver/wiki/Parser-Errors#warnings) if the _step_ leaves out one of the _operation_'s return values, or has a _result_ the _operation_ never returns.
+
 ## Descriptions and Comments
 
 CFWeaver's parser is incredibly unsophisticated, however this is to our advantage. Text between an _operation_'s header and its first _step_, including `-` lists, is that _operation_'s description, and text before the first _operation_ describes the whole file. CFWeaver copies descriptions into the HTML, Markdown and JSON output, which makes them a good place for source references, assumptions and preconditions. Use `-` rather than `*` for lists in a description, since `*` starts a _step_.
